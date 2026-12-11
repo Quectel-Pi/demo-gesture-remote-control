@@ -76,10 +76,10 @@ sudo chmod 755 install.sh
 
 如果执行`./install.sh`过程中报错，或终端未显示"Deployment complete"，请先不要继续执行后续步骤。建议先确认网络连接正常，再返回项目根目录重新执行一次`install.sh`。
 
-3.重新打开终端，验证 Python 版本，输出`Python 3.10.15`则表示安装成功。
+3.如需查看项目实际使用的 Python 版本，可在项目根目录执行以下命令。不同设备上的版本可能不同。
 
 ```bash
-python3 --version
+.venv/bin/python --version
 ```
 
 ## 项目结构
@@ -113,12 +113,15 @@ demo-gesture-remote-control/
 
 ## 运行程序
 
-在src路径下执行`main.py`程序启动脚本。
+`./install.sh` 显示 `Deployment complete` 后，在主控板的图形桌面中打开终端，从项目根目录执行：
 
 ```bash
-cd demo-gesture-remote-control/src/
+cd src
 python3 main.py
 ```
+
+程序会自动使用安装脚本创建的 `.venv` 环境，无需手动激活。启动成功后会打开摄像头预览窗口。
+
 ![](docs/assets/main.png)
 
 

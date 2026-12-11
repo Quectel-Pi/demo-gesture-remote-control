@@ -6,3 +6,7 @@ __pycache__/
 log_files/
 src/log_files/
 *.log
+
+# Project-local deployment
+/.venv/
+/.gesture-runtime/

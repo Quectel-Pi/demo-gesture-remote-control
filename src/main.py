@@ -1,5 +1,30 @@
 import os
 import sys
+from pathlib import Path
+
+
+def use_installed_environment():
+    project_dir = Path(__file__).resolve().parent.parent
+    configured_env = os.environ.get("GESTURE_VENV")
+    venv = Path(configured_env) if configured_env else project_dir / ".venv"
+    backend_file = venv / "gesture-backend"
+
+    # Manual installations can still use their own Python environment.
+    if not configured_env and not backend_file.is_file():
+        return
+
+    # Compare prefixes because the virtual environment's Python can be a symlink.
+    if not venv.is_absolute() or not backend_file.is_file() or Path(sys.prefix).resolve() != venv.resolve():
+        launcher = project_dir / "run"
+        os.execv(launcher, [str(launcher), *sys.argv[1:]])
+
+    if not os.environ.get("GESTURE_BACKEND"):
+        os.environ["GESTURE_BACKEND"] = backend_file.read_text(encoding="utf-8").strip()
+
+
+if __name__ == "__main__":
+    use_installed_environment()
+
 import cv2
 import time
 os.environ["QT_LOGGING_RULES"] = "qt.pointer.dispatch=false"
