@@ -76,10 +76,10 @@ sudo chmod 755 install.sh
 
 If an error occurs while running `./install.sh`, or the terminal does not show `Deployment complete`, do not continue to the next steps yet. Re-run the installation script from the project root and make sure network connectivity is normal.
 
-3. Reopen the terminal and verify the Python version. If the output is `Python 3.10.15`, the installation is successful.
+3. To check which Python version the project uses, run this command from the project root. The version can vary by device.
 
 ```bash
-python3 --version
+.venv/bin/python --version
 ```
 
 ## Project Structure
@@ -113,12 +113,15 @@ demo-gesture-remote-control/
 
 ## Run the program
 
-Run the `main.py` startup script in the `src` directory. If the program starts successfully, a camera preview window will open.
+After `./install.sh` reports `Deployment complete`, open a terminal on the board's graphical desktop. From the project root, run:
 
 ```bash
-cd demo-gesture-remote-control/src/
+cd src
 python3 main.py
 ```
+
+The app automatically uses the Python environment installed in `.venv`. No manual activation is required. The camera preview opens when the app starts.
+
 ![](docs/assets/main.png)
 
 ## Model Overview

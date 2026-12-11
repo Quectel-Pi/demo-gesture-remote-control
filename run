@@ -1,0 +1,17 @@
+#!/usr/bin/env bash
+set -euo pipefail
+
+APP_DIR="$(cd -- "$(dirname -- "${BASH_SOURCE[0]}")" && pwd)"
+VENV_DIR="${GESTURE_VENV:-$APP_DIR/.venv}"
+if [[ "$VENV_DIR" != /* || ! -x "$VENV_DIR/bin/python" || ! -r "$VENV_DIR/gesture-backend" ]]; then
+    printf 'No verified project environment found. Run %s/install.sh first.\n' "$APP_DIR" >&2
+    exit 1
+fi
+if [[ -z "${DISPLAY:-}${WAYLAND_DISPLAY:-}${QT_QPA_PLATFORM:-}" ]]; then
+    printf 'Open a terminal in the device desktop session to start the demo.\n' >&2
+    exit 1
+fi
+
+unset PYTHONHOME PYTHONPATH
+cd -- "$APP_DIR/src"
+exec "$VENV_DIR/bin/python" main.py "$@"

@@ -10,9 +10,8 @@ APP_DIR="$(cd "$(dirname "$0")" && pwd)"
 SERVICE_NAME="gesture-remote-control"
 SERVICE_DIR="${XDG_CONFIG_HOME:-$HOME/.config}/systemd/user"
 SERVICE_FILE="$SERVICE_DIR/${SERVICE_NAME}.service"
-PYTHON_BIN="$(command -v python3 || echo '/usr/bin/python3')"
-MAIN_SCRIPT="$APP_DIR/src/main.py"
-REQUIREMENTS="$APP_DIR/requirements.txt"
+VENV_DIR="${GESTURE_VENV:-$APP_DIR/.venv}"
+LAUNCHER="$APP_DIR/run"
 
 # ==================== 函数 ====================
 generate_service() {
@@ -23,20 +22,13 @@ generate_service() {
     cat > "$SERVICE_FILE" << EOF
 [Unit]
 Description=Gesture Remote Control - 手势遥控器
-After=graphical-session.target
+After=graphical-session-pre.target
 PartOf=graphical-session.target
-Wants=graphical-session.target
 
 [Service]
 Type=simple
-Environment=DISPLAY=:0
-Environment=XAUTHORITY=%h/.Xauthority
-Environment=XDG_RUNTIME_DIR=/run/user/%U
-# 1. 先停掉占用摄像头的系统服务，释放 /dev/video* 设备
-ExecStartPre=-/usr/bin/systemctl stop cam-server.service cam2file.service
-# 2. 等待摄像头设备就绪（最多 15 秒）
-ExecStartPre=/bin/bash -c 'for i in \$(seq 1 15); do if ls /dev/video0 >/dev/null 2>&1; then echo "Camera ready"; exit 0; fi; echo "Waiting camera... \$i/15"; sleep 1; done'
-ExecStart=${PYTHON_BIN} ${MAIN_SCRIPT}
+Environment="GESTURE_VENV=${VENV_DIR}"
+ExecStart="${LAUNCHER}"
 WorkingDirectory=${APP_DIR}/src
 Restart=always
 RestartSec=10
@@ -91,8 +83,7 @@ show_status() {
     echo "==> 服务状态 =="
     echo "  服务名: $SERVICE_NAME"
     echo "  服务文件: $SERVICE_FILE"
-    echo "  Python: $PYTHON_BIN"
-    echo "  主程序: $MAIN_SCRIPT"
+    echo "  启动器: $LAUNCHER"
     echo ""
     if [ -f "$SERVICE_FILE" ]; then
         echo "  已安装: 是"
@@ -107,7 +98,7 @@ show_status() {
 
 print_usage() {
     echo "用法: $0 [install|uninstall|status]"
-    echo "  install   - 安装依赖并启用开机自启动 (默认)"
+    echo "  install   - 启用图形会话自启动 (默认)"
     echo "  uninstall - 停止并移除服务"
     echo "  status    - 查看服务状态"
     echo ""
@@ -123,12 +114,25 @@ ACTION="${1:-install}"
 
 case "$ACTION" in
     install)
+        if [[ ! -r "$VENV_DIR/gesture-backend" ]]; then
+            printf '请先运行 %s/install.sh 完成环境安装。\n' "$APP_DIR" >&2
+            exit 1
+        fi
+        session_vars=()
+        for name in DISPLAY WAYLAND_DISPLAY XAUTHORITY; do
+            if [[ -n "${!name:-}" ]]; then
+                session_vars+=("$name")
+            fi
+        done
+        if (( ${#session_vars[@]} )); then
+            systemctl --user import-environment "${session_vars[@]}"
+        fi
         generate_service
         install_service
         start_service
         echo ""
         echo "============================================"
-        echo "  安装完成！开机后将自动启动手势遥控器"
+        echo "  已设置手势遥控器在图形会话启动时运行"
         echo "  手动启动: systemctl --user start $SERVICE_NAME"
         echo "  查看日志: journalctl --user -u $SERVICE_NAME -f"
         echo "============================================"
