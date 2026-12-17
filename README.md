@@ -46,13 +46,15 @@ The system captures hand images through a camera and applies AI-based hand gestu
 - Video playback: ffmpeg 
 - Python：Python 3  
 - Dependencies:
-   - Python 3.9-3.12
-   - OpenCV-Python == 4.8.1.78
-   - MediaPipe == 0.10.9
+   - Python 3.10.15 (default version in install.sh)
+   - OpenCV-Contrib-Python == 4.8.1.78
+   - MediaPipe == 0.10.15
    - NumPy == 1.24.3
    - PySide6 == 6.5.3
-   - protobuf == 3.20.3
+   - protobuf == 4.25.3
    - av == 16.0.1
+
+> MediaPipe 0.10.9 is no longer available from the AArch64 package index, so this project uses 0.10.15. MediaPipe depends on OpenCV-Contrib-Python; do not install OpenCV-Python alongside it, as their `cv2` files can overwrite each other. Keep NumPy at 1.24.3 for RKNN Toolkit Lite2 compatibility.
 
 ### Implementation Steps
 
