@@ -46,13 +46,15 @@
 - 视频播放：ffmpeg 
 - Python：Python 3  
 - 依赖组件：
-   - Python 3.9-3.12
-   - OpenCV-Python == 4.8.1.78
-   - MediaPipe == 0.10.9
+   - Python 3.10.15（install.sh 默认版本）
+   - OpenCV-Contrib-Python == 4.8.1.78
+   - MediaPipe == 0.10.15
    - NumPy == 1.24.3
    - PySide6 == 6.5.3
-   - protobuf == 3.20.3
+   - protobuf == 4.25.3
    - av == 16.0.1
+
+> AArch64 软件源不再提供 MediaPipe 0.10.9，因此使用 0.10.15。MediaPipe 依赖 OpenCV-Contrib-Python，请勿同时安装 OpenCV-Python，避免两者的 `cv2` 文件互相覆盖。NumPy 保持 1.24.3，以兼容 RKNN Toolkit Lite2。
 
 ### 实现步骤
 
